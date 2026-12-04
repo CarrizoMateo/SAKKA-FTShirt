@@ -108,18 +108,18 @@ async function ensureSchema() {
 
   await tx(async (client) => {
     for (const [index, product] of PRODUCTS.entries()) {
-      const { id, name, price, ...meta } = product;
+      const { id, name, price, active = true, ...meta } = product;
 
       // El nombre y los datos de presentación vienen del código;
       // el precio y la visibilidad, una vez cargados, los maneja el panel.
       await client.query(
-        `INSERT INTO products (id, name, price, sort_order, meta)
-         VALUES ($1, $2, $3, $4, $5::jsonb)
+        `INSERT INTO products (id, name, price, active, sort_order, meta)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb)
          ON CONFLICT (id) DO UPDATE
            SET name = EXCLUDED.name,
                sort_order = EXCLUDED.sort_order,
                meta = EXCLUDED.meta`,
-        [id, name, price, index, JSON.stringify(meta)],
+        [id, name, price, active, index, JSON.stringify(meta)],
       );
 
       for (const size of SIZES) {
